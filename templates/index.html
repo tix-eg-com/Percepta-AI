@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تعلم الإنجليزية - English Learning App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+        }
+        .english-text {
+            font-family: 'Inter', sans-serif;
+            direction: ltr;
+            text-align: left;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .correct-answer {
+            background-color: #10b981;
+            animation: pulse 0.5s ease-in-out;
+        }
+        .incorrect-answer {
+            background-color: #ef4444;
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-indigo-900 mb-2">📚 تعلم الإنجليزية</h1>
+            <p class="text-gray-600">اكتب كلماتك الجديدة ومارس الجمل</p>
+        </div>
+
+        <!-- Stats Dashboard -->
+        <div id="stats" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                <div class="text-3xl font-bold text-indigo-600" id="vocab-count">0</div>
+                <div class="text-sm text-gray-600">كلمات محفوظة</div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                <div class="text-3xl font-bold text-green-600" id="practice-count">0</div>
+                <div class="text-sm text-gray-600">تمارين مكتملة</div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                <div class="text-3xl font-bold text-purple-600" id="accuracy">0%</div>
+                <div class="text-sm text-gray-600">نسبة الدقة</div>
+            </div>
+            <div class="bg-white rounded-lg shadow-md p-4 text-center">
+                <div class="text-3xl font-bold text-orange-600" id="correct-count">0</div>
+                <div class="text-sm text-gray-600">إجابات صحيحة</div>
+            </div>
+        </div>
+
+        <!-- Level Selection -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">⚙️ اختر مستواك</h2>
+            <div class="flex gap-4 flex-wrap">
+                <button onclick="setLevel('beginner')" class="level-btn px-6 py-3 rounded-lg bg-green-500 text-white font-semibold hover:bg-green-600 transition">
+                    مبتدئ (Beginner)
+                </button>
+                <button onclick="setLevel('intermediate')" class="level-btn px-6 py-3 rounded-lg bg-yellow-500 text-white font-semibold hover:bg-yellow-600 transition">
+                    متوسط (Intermediate)
+                </button>
+                <button onclick="setLevel('advanced')" class="level-btn px-6 py-3 rounded-lg bg-red-500 text-white font-semibold hover:bg-red-600 transition">
+                    متقدم (Advanced)
+                </button>
+            </div>
+            <div id="current-level" class="mt-4 text-gray-600"></div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <!-- Add Vocabulary Section -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">➕ أضف كلمات جديدة</h2>
+                <form id="add-word-form" class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">الكلمة بالإنجليزية</label>
+                        <input type="text" id="word-input" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent english-text" placeholder="book" required>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">الترجمة بالعربية</label>
+                        <input type="text" id="translation-input" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent" placeholder="كتاب">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">نوع الكلمة</label>
+                        <select id="word-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+                            <option value="noun">اسم (Noun)</option>
+                            <option value="verb">فعل (Verb)</option>
+                            <option value="adjective">صفة (Adjective)</option>
+                            <option value="adverb">ظرف (Adverb)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition">
+                        إضافة الكلمة
+                    </button>
+                </form>
+
+                <!-- Vocabulary List -->
+                <div class="mt-6">
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">📝 كلماتي</h3>
+                    <div id="vocabulary-list" class="space-y-2 max-h-64 overflow-y-auto">
+                        <!-- Words will be added here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Practice Section -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">✍️ تمرن على الجمل</h2>
+                
+                <button onclick="generateSentence()" class="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition mb-6">
+                    احصل على جملة جديدة 🎲
+                </button>
+
+                <div id="practice-area" class="hidden fade-in">
+                    <!-- Arabic Sentence -->
+                    <div class="mb-6 p-4 bg-blue-50 rounded-lg">
+                        <div class="text-sm text-gray-600 mb-2">اكتب هذه الجملة بالإنجليزية:</div>
+                        <div id="arabic-sentence" class="text-xl font-bold text-blue-900"></div>
+                        <div id="sentence-structure" class="text-sm text-gray-500 mt-2"></div>
+                    </div>
+
+                    <!-- User Input -->
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-semibold mb-2">إجابتك:</label>
+                        <textarea id="user-answer" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent english-text" rows="3" placeholder="Type your answer here..."></textarea>
+                    </div>
+
+                    <button onclick="checkAnswer()" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition mb-4">
+                        تحقق من الإجابة ✓
+                    </button>
+
+                    <!-- Feedback Area -->
+                    <div id="feedback-area" class="hidden">
+                        <div id="feedback-content" class="p-4 rounded-lg mb-4"></div>
+                        
+                        <div id="correct-answer-display" class="p-4 bg-gray-50 rounded-lg mb-4">
+                            <div class="text-sm text-gray-600 mb-2">الإجابة الصحيحة:</div>
+                            <div id="correct-answer-text" class="text-lg font-semibold text-gray-800 english-text"></div>
+                        </div>
+
+                        <div id="feedback-list" class="space-y-2"></div>
+                    </div>
+                </div>
+
+                <div id="no-words-message" class="text-center text-gray-500 py-8">
+                    أضف كلمات أولاً لتبدأ التمرين 👈
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSentence = null;
+
+        // Load initial data
+        document.addEventListener('DOMContentLoaded', () => {
+            loadVocabulary();
+            loadStats();
+        });
+
+        // Add word
+        document.getElementById('add-word-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const word = document.getElementById('word-input').value.trim();
+            const translation = document.getElementById('translation-input').value.trim();
+            const type = document.getElementById('word-type').value;
+
+            const response = await fetch('/api/add_word', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ word, translation, type })
+            });
+
+            if (response.ok) {
+                document.getElementById('add-word-form').reset();
+                loadVocabulary();
+                loadStats();
+                showNotification('تمت إضافة الكلمة بنجاح! ✓', 'success');
+            }
+        });
+
+        // Load vocabulary
+        async function loadVocabulary() {
+            const response = await fetch('/api/get_vocabulary');
+            const vocabulary = await response.json();
+            
+            const list = document.getElementById('vocabulary-list');
+            list.innerHTML = '';
+
+            if (vocabulary.length === 0) {
+                list.innerHTML = '<div class="text-gray-500 text-center py-4">لا توجد كلمات بعد</div>';
+                return;
+            }
+
+            vocabulary.forEach((word, index) => {
+                const div = document.createElement('div');
+                div.className = 'flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition';
+                div.innerHTML = `
+                    <div>
+                        <span class="font-semibold text-indigo-600 english-text">${word.word}</span>
+                        <span class="text-gray-600 mx-2">-</span>
+                        <span class="text-gray-700">${word.translation || 'لا توجد ترجمة'}</span>
+                        <span class="text-xs text-gray-500 mr-2">(${word.type})</span>
+                    </div>
+                    <button onclick="deleteWord(${index})" class="text-red-500 hover:text-red-700 font-bold">×</button>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // Delete word
+        async function deleteWord(index) {
+            if (confirm('هل تريد حذف هذه الكلمة؟')) {
+                await fetch(`/api/delete_word/${index}`, { method: 'DELETE' });
+                loadVocabulary();
+                loadStats();
+            }
+        }
+
+        // Set level
+        async function setLevel(level) {
+            const response = await fetch('/api/set_level', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ level })
+            });
+
+            if (response.ok) {
+                const levelNames = {
+                    'beginner': 'مبتدئ',
+                    'intermediate': 'متوسط',
+                    'advanced': 'متقدم'
+                };
+                document.getElementById('current-level').textContent = `المستوى الحالي: ${levelNames[level]}`;
+                showNotification('تم تغيير المستوى بنجاح! ✓', 'success');
+            }
+        }
+
+        // Generate sentence
+        async function generateSentence() {
+            const response = await fetch('/api/generate_sentence', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({})
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                showNotification(error.error, 'error');
+                return;
+            }
+
+            currentSentence = await response.json();
+            
+            document.getElementById('arabic-sentence').textContent = currentSentence.arabic_sentence;
+            document.getElementById('sentence-structure').textContent = `البنية: ${currentSentence.structure}`;
+            document.getElementById('practice-area').classList.remove('hidden');
+            document.getElementById('no-words-message').classList.add('hidden');
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('user-answer').value = '';
+        }
+
+        // Check answer
+        async function checkAnswer() {
+            const userAnswer = document.getElementById('user-answer').value.trim();
+            
+            if (!userAnswer) {
+                showNotification('الرجاء كتابة إجابتك أولاً', 'error');
+                return;
+            }
+
+            const response = await fetch('/api/check_answer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_answer: userAnswer,
+                    correct_answer: currentSentence.english_sentence
+                })
+            });
+
+            const result = await response.json();
+            displayFeedback(result);
+            loadStats();
+        }
+
+        // Display feedback
+        function displayFeedback(result) {
+            const feedbackArea = document.getElementById('feedback-area');
+            const feedbackContent = document.getElementById('feedback-content');
+            const correctAnswerText = document.getElementById('correct-answer-text');
+            const feedbackList = document.getElementById('feedback-list');
+
+            feedbackArea.classList.remove('hidden');
+            correctAnswerText.textContent = result.correct_sentence;
+
+            if (result.is_correct) {
+                feedbackContent.className = 'p-4 rounded-lg mb-4 bg-green-100 border-2 border-green-500 correct-answer';
+                feedbackContent.innerHTML = `
+                    <div class="text-2xl text-center mb-2">🎉 ممتاز!</div>
+                    <div class="text-green-800 text-center font-semibold">إجابتك صحيحة 100%</div>
+                `;
+                feedbackList.innerHTML = '';
+            } else {
+                feedbackContent.className = 'p-4 rounded-lg mb-4 bg-yellow-100 border-2 border-yellow-500 incorrect-answer';
+                feedbackContent.innerHTML = `
+                    <div class="text-xl text-center mb-2">💪 حاول مرة أخرى</div>
+                    <div class="text-yellow-800 text-center font-semibold">دقة الإجابة: ${result.accuracy}%</div>
+                `;
+
+                feedbackList.innerHTML = '<div class="font-semibold text-gray-700 mb-2">ملاحظات للتحسين:</div>';
+                result.feedback.forEach(fb => {
+                    const div = document.createElement('div');
+                    div.className = 'p-3 bg-blue-50 rounded-lg text-sm';
+                    div.innerHTML = `<span class="font-semibold">•</span> ${fb.message}`;
+                    feedbackList.appendChild(div);
+                });
+            }
+        }
+
+        // Load stats
+        async function loadStats() {
+            const response = await fetch('/api/get_stats');
+            const stats = await response.json();
+
+            document.getElementById('vocab-count').textContent = stats.vocabulary_count;
+            document.getElementById('practice-count').textContent = stats.total_practices;
+            document.getElementById('accuracy').textContent = stats.average_accuracy + '%';
+            document.getElementById('correct-count').textContent = stats.correct_count;
+
+            if (stats.current_level) {
+                const levelNames = {
+                    'beginner': 'مبتدئ',
+                    'intermediate': 'متوسط',
+                    'advanced': 'متقدم'
+                };
+                document.getElementById('current-level').textContent = `المستوى الحالي: ${levelNames[stats.current_level]}`;
+            }
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            const colors = {
+                'success': 'bg-green-500',
+                'error': 'bg-red-500',
+                'info': 'bg-blue-500'
+            };
+
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 left-1/2 transform -translate-x-1/2 ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg z-50 fade-in`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

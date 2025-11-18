@@ -1,0 +1,33 @@
+{
+  "vocabulary": [
+    {
+      "word": "study",
+      "translation": "يدرس",
+      "type": "noun",
+      "added_date": "2025-11-18T19:17:28.150346"
+    },
+    {
+      "word": "learn",
+      "translation": "يتعلم",
+      "type": "noun",
+      "added_date": "2025-11-18T19:18:02.369854"
+    }
+  ],
+  "user_level": "beginner",
+  "practice_history": [
+    {
+      "date": "2025-11-18T19:18:44.500722",
+      "user_answer": "I want study",
+      "correct_answer": "I want study",
+      "accuracy": 100.0,
+      "is_correct": true
+    },
+    {
+      "date": "2025-11-18T19:19:55.112160",
+      "user_answer": "I like study",
+      "correct_answer": "I love learn",
+      "accuracy": 33.33,
+      "is_correct": false
+    }
+  ]
+}
